@@ -11,7 +11,7 @@
   "scripts": {
     "validate": "tsc --noEmit",
     "typecheck": "tsc --noEmit",
-    "test": "tsx --test packages/schema/src/validate.test.ts"
+    "test": "tsx --test packages/schema/src/validate.test.ts packages/schema/src/registry.test.ts"
   },
   "devDependencies": {
     "@types/node": "^22.10.0",
