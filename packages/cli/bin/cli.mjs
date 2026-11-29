@@ -74,7 +74,7 @@ function template({ id, name, category, auth, tier }) {
 
 export const connector: Provider = {
   id: "${id}",
-  name: "${name}",
+  name: ${JSON.stringify(name)},
   category: "${category}",
   auth_mode: "${auth}",
   status: "coming_online",
