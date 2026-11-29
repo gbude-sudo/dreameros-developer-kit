@@ -43,6 +43,12 @@ jobs:
             --spec scripts/fixtures/gateway-openapi-pinned.json \
             --expect-drift 2
 
+      - name: Contract vs the saved gateway spec (always runs)
+        run: |
+          python3 scripts/contract_drift_check.py \
+            --contract packages/schema/src/gateway-contract.ts \
+            --spec scripts/fixtures/gateway-openapi-pinned.json
+
       - name: Contract vs the live gateway
         run: |
           python3 scripts/contract_drift_check.py \
