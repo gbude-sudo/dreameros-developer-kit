@@ -96,7 +96,10 @@ export const connector: Provider = {
 function scaffold(root, positional, flags) {
   const id = positional[0];
   if (!id) fail("scaffold needs an id, for example: dreameros-connectors scaffold slack");
-  if (!/^[a-z0-9_]+$/.test(id)) fail("id must be lowercase snake_case (a-z, 0-9, underscore)");
+  if (!/^[a-z0-9][a-z0-9_]*$/.test(id)) fail("id must be lowercase snake_case (a-z, 0-9, underscore) and must not start with an underscore");
+  for (const key of ["name", "category", "auth", "tier"]) {
+    if (flags[key] === "true") fail(`--${key} needs a value, for example: --${key} ${key === "name" ? "Slack" : key === "category" ? "work" : key === "auth" ? "oauth" : "pro"}`);
+  }
   const category = flags.category || "work";
   const auth = flags.auth || "oauth";
   const tier = flags.tier || "pro";

@@ -133,3 +133,33 @@ test("userMeetsTier enforces the ladder and rejects unknowns", () => {
   assert.equal(userMeetsTier(null, "light"), false);
   assert.equal(userMeetsTier("unknown_tier", "light"), false);
 });
+
+// Stress findings, 2026-12-09. Each case below passed the validator before.
+test("an id that starts with an underscore is rejected", () => {
+  // A folder that starts with _ is skipped by `list` and by the registry test.
+  const result = validateConnector(validConnector({ id: "_hidden" }));
+  assert.equal(result.valid, false);
+  assert.ok(result.errors.some((e) => e.includes("must not start with an underscore")));
+});
+
+test("optional fields must be non-empty strings when present", () => {
+  const result = validateConnector({ ...validConnector(), docs_url: 5, example: "  " });
+  assert.equal(result.valid, false);
+  assert.ok(result.errors.some((e) => e.startsWith("docs_url must be a non-empty string")));
+  assert.ok(result.errors.some((e) => e.startsWith("example must be a non-empty string")));
+});
+
+test("setup_url must be an https link and docs_url a path or https link", () => {
+  const bad = validateConnector(validConnector({ setup_url: "javascript:alert(1)", docs_url: "ftp://x" }));
+  assert.equal(bad.valid, false);
+  assert.ok(bad.errors.includes("setup_url must start with https://"));
+  assert.ok(bad.errors.some((e) => e.startsWith("docs_url must be a site path")));
+  const good = validateConnector(validConnector({ setup_url: "https://example.com/keys", docs_url: "/connect/example_tool#docs" }));
+  assert.deepEqual(good.errors, []);
+});
+
+test("a registry that is not an array is rejected, not thrown", () => {
+  const result = validateRegistry("x" as unknown as Provider[]);
+  assert.equal(result.valid, false);
+  assert.deepEqual(result.errors, ["registry must be an array of connectors"]);
+});

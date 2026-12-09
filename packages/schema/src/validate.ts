@@ -60,8 +60,23 @@ export function validateConnector(input: unknown): ValidationResult {
   requireString("icon_slug");
   requireString("tagline");
 
-  if (typeof c.id === "string" && !/^[a-z0-9_]+$/.test(c.id)) {
-    errors.push("id must be lowercase snake_case (a-z, 0-9, underscore)");
+  if (typeof c.id === "string" && !/^[a-z0-9][a-z0-9_]*$/.test(c.id)) {
+    errors.push("id must be lowercase snake_case (a-z, 0-9, underscore) and must not start with an underscore");
+  }
+
+  // Optional fields: when present they must be non-empty strings.
+  for (const field of ["example", "scope_summary", "setup_url", "docs_url"]) {
+    if (c[field] !== undefined && (typeof c[field] !== "string" || (c[field] as string).trim() === "")) {
+      errors.push(`${field} must be a non-empty string when present`);
+    }
+  }
+  // setup_url is shown to a person as a link, so it must be a plain https link.
+  if (typeof c.setup_url === "string" && c.setup_url.trim() !== "" && !/^https:\/\/[^\s]+$/.test(c.setup_url)) {
+    errors.push("setup_url must start with https://");
+  }
+  // docs_url is a site path (/connect/...) or an https link.
+  if (typeof c.docs_url === "string" && c.docs_url.trim() !== "" && !/^(\/[^\s]*|https:\/\/[^\s]+)$/.test(c.docs_url)) {
+    errors.push("docs_url must be a site path that starts with / or an https:// link");
   }
 
   if (!CATEGORIES.includes(c.category as ConnectorCategory)) {
@@ -90,6 +105,9 @@ export function validateConnector(input: unknown): ValidationResult {
  * Validate a whole registry. Also enforces unique ids across the set.
  */
 export function validateRegistry(registry: Provider[]): ValidationResult {
+  if (!Array.isArray(registry)) {
+    return { valid: false, errors: ["registry must be an array of connectors"] };
+  }
   const errors: string[] = [];
   const seen = new Set<string>();
 

@@ -30,8 +30,17 @@ jobs:
         run: npm test
 
       - name: Dash scan (no em or en dashes - spaced hyphens only)
+        env:
+          # grep -P needs a UTF-8 locale to read \x{2014}. In the C locale it
+          # stops with exit 2, and the if below would read that as clean.
+          LC_ALL: C.UTF-8
         run: |
-          if grep -rnP "[\x{2014}\x{2013}]" --include="*.ts" --include="*.md" --include="*.json" --include="*.yml" --exclude-dir=node_modules --exclude-dir=dist --exclude-dir=.git .; then
+          # Control first: the scan must find a dash that is known to be there.
+          if ! printf 'a \xe2\x80\x94 b\n' | grep -qP "[\x{2014}\x{2013}]"; then
+            echo "Dash scan control failed: grep cannot see a known em dash. The scan cannot be trusted."
+            exit 1
+          fi
+          if grep -rnP "[\x{2014}\x{2013}]" --include="*.ts" --include="*.mjs" --include="*.py" --include="*.md" --include="*.json" --include="*.yml" --exclude-dir=node_modules --exclude-dir=dist --exclude-dir=.git .; then
             echo "Found an em dash (U+2014) or en dash (U+2013). Replace with a spaced hyphen."
             exit 1
           fi

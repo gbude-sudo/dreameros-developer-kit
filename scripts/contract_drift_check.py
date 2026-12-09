@@ -167,11 +167,15 @@ def main(argv=None):
         message = "NOTICE: the gateway spec at %s is unreachable: %s" % (args.spec, error)
         if args.allow_unreachable:
             print(message)
-            print("NOTICE: the drift gate did not run. A gateway outage does not block a PR.")
+            print("NOTICE: the live check did not run. The gateway does not publish its spec")
+            print("NOTICE: without a sign-in, so this step is a skip, not a pass. The saved")
+            print("NOTICE: spec step is the check that ran.")
             return 0
         print(message.replace("NOTICE", "ERROR"))
         return 2
 
+    is_live = args.spec.startswith("http://") or args.spec.startswith("https://")
+    spec_label = "the live gateway spec" if is_live else "the saved spec file %s" % args.spec
     served = spec_methods(spec)
     drift, deferred, notes = check(declarations, served)
 
@@ -193,14 +197,14 @@ def main(argv=None):
 
     if drift:
         print("")
-        print("CONTRACT DRIFT: the SDK contract does not match the live gateway.")
+        print("CONTRACT DRIFT: the SDK contract does not match %s." % spec_label)
         for entry in drift:
             print("  %s" % entry)
         print("")
         print("Fix the declaration in the contract, or fix the gateway route.")
         return 1
 
-    print("No drift. Every declared endpoint matches a live gateway route.")
+    print("No drift. Every declared endpoint matches a route in %s." % spec_label)
     return 0
 
 
