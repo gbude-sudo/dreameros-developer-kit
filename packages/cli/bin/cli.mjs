@@ -49,7 +49,7 @@ function parseFlags(args) {
 }
 
 function help() {
-  console.log(`dreameros-connectors - build governed integrations for DreamerOS
+  console.log(`dreameros-connectors - build intent-checked integrations for DreamerOS
 
 Usage:
   dreameros-connectors scaffold <id> [options]   create a new connector

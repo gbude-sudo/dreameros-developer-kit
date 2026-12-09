@@ -15,7 +15,7 @@ export const connector: Provider = {
   auth_mode: "mcp_client",
   status: "coming_online",
   icon_slug: "figma",
-  tagline: "Read design context, push code-to-design, and keep your components in sync - all through one governed MCP connection.",
+  tagline: "Read design context, push code-to-design, and keep your components in sync - all through one checked MCP connection.",
   tier_required: "pro",
   ifp_rules: [
     "Reads design tokens, component specs, and layout context so answers reference your real design system.",
