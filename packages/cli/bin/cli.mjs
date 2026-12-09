@@ -52,10 +52,10 @@ function help() {
   console.log(`dreameros-connectors - build intent-checked integrations for DreamerOS
 
 Usage:
-  dreameros-connectors scaffold <id> [options]   create a new connector
-  dreameros-connectors validate                  type-check every connector
-  dreameros-connectors list                      list connectors in this checkout
-  dreameros-connectors help                      show this help
+  node packages/cli/bin/cli.mjs scaffold <id> [options]   create a new connector
+  node packages/cli/bin/cli.mjs validate                  type-check every connector
+  node packages/cli/bin/cli.mjs list                      list connectors in this checkout
+  node packages/cli/bin/cli.mjs help                      show this help
 
 scaffold options:
   --name <name>          display name (default: derived from id)
@@ -64,8 +64,8 @@ scaffold options:
   --tier <tier>          one of: ${TIERS.join(", ")}
 
 Examples:
-  dreameros-connectors scaffold slack --name Slack --category work --auth oauth --tier pro
-  dreameros-connectors validate
+  node packages/cli/bin/cli.mjs scaffold slack --name Slack --category work --auth oauth --tier pro
+  node packages/cli/bin/cli.mjs validate
 `);
 }
 
@@ -95,7 +95,7 @@ export const connector: Provider = {
 
 function scaffold(root, positional, flags) {
   const id = positional[0];
-  if (!id) fail("scaffold needs an id, for example: dreameros-connectors scaffold slack");
+  if (!id) fail("scaffold needs an id, for example: node packages/cli/bin/cli.mjs scaffold slack");
   if (!/^[a-z0-9][a-z0-9_]*$/.test(id)) fail("id must be lowercase snake_case (a-z, 0-9, underscore) and must not start with an underscore");
   for (const key of ["name", "category", "auth", "tier"]) {
     if (flags[key] === "true") fail(`--${key} needs a value, for example: --${key} ${key === "name" ? "Slack" : key === "category" ? "work" : key === "auth" ? "oauth" : "pro"}`);
@@ -114,7 +114,7 @@ function scaffold(root, positional, flags) {
   mkdirSync(dir, { recursive: true });
   writeFileSync(file, template({ id, name, category, auth, tier }));
   console.log(`created connectors/${id}/connector.ts`);
-  console.log(`next: fill in the tagline and ifp_rules, then run 'dreameros-connectors validate'`);
+  console.log(`next: fill in the tagline and ifp_rules, then run 'node packages/cli/bin/cli.mjs validate'`);
 }
 
 function list(root) {
@@ -124,7 +124,7 @@ function list(root) {
     return statSync(join(base, e)).isDirectory() && existsSync(join(base, e, "connector.ts"));
   });
   if (entries.length === 0) {
-    console.log("no connectors yet. run 'dreameros-connectors scaffold <id>' to start one.");
+    console.log("no connectors yet. run 'node packages/cli/bin/cli.mjs scaffold <id>' to start one.");
     return;
   }
   console.log(`${entries.length} connector${entries.length === 1 ? "" : "s"}:`);
@@ -152,5 +152,5 @@ switch (cmd) {
   case "scaffold": scaffold(root, positional, flags); break;
   case "validate": validate(root); break;
   case "list": list(root); break;
-  default: fail(`unknown command '${cmd}'. run 'dreameros-connectors help'.`);
+  default: fail(`unknown command '${cmd}'. run 'node packages/cli/bin/cli.mjs help'.`);
 }

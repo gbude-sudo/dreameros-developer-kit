@@ -15,6 +15,16 @@
         "summary": "List the current user's connections"
       }
     },
+    "/api/v1/integrations/health-sweep": {
+      "get": {
+        "summary": "Prove every connection this user has, in one call"
+      }
+    },
+    "/api/v1/integrations/mcp-clients": {
+      "get": {
+        "summary": "List MCP clients this user has connected with"
+      }
+    },
     "/api/v1/integrations/providers": {
       "get": {
         "summary": "List known connector providers"
