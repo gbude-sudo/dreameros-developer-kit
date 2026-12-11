@@ -1,7 +1,7 @@
 // Packs the schema package the way npm publish does, installs the tarball in
 // an empty folder, and imports it from plain Node. This is the check that the
 // published package works for someone who does not use TypeScript.
-import { mkdtempSync, writeFileSync, rmSync } from "node:fs";
+import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -22,7 +22,7 @@ function run(cmd, args, cwd) {
 try {
   const tarball = run("npm", ["pack", "--pack-destination", work], join(root, "packages", "schema")).split("\n").pop();
   const app = join(work, "app");
-  run("mkdir", ["-p", app], work);
+  mkdirSync(app, { recursive: true });
   writeFileSync(join(app, "package.json"), JSON.stringify({ name: "app", private: true, type: "module" }));
   run("npm", ["install", "--no-audit", "--no-fund", join(work, tarball)], app);
   writeFileSync(
