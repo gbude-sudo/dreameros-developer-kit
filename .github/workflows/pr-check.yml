@@ -29,6 +29,9 @@ jobs:
       - name: Run the schema unit tests
         run: npm test
 
+      - name: Pack check (the published schema package works in plain Node)
+        run: npm run pack-check
+
       - name: Dash scan (no em or en dashes - spaced hyphens only)
         env:
           # grep -P needs a UTF-8 locale to read \x{2014}. In the C locale it
