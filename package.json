@@ -11,7 +11,9 @@
   "scripts": {
     "validate": "tsc --noEmit",
     "typecheck": "tsc --noEmit",
-    "test": "tsx --test packages/schema/src/validate.test.ts packages/schema/src/registry.test.ts"
+    "test": "tsx --test packages/schema/src/validate.test.ts packages/schema/src/registry.test.ts",
+    "build": "npm run build -w @dreameros/connectors-schema",
+    "pack-check": "node scripts/pack_check.mjs"
   },
   "devDependencies": {
     "@types/node": "^22.10.0",
